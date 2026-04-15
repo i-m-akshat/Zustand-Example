@@ -1,4 +1,6 @@
 import React from 'react';
+import { motion } from 'framer-motion';
+import { Search } from 'lucide-react';
 import useUiStore from '../stores/UiStore';
 
 interface SearchBarProps {
@@ -16,21 +18,12 @@ const SearchBar: React.FC<SearchBarProps> = ({ onSearch }) => {
   };
 
   return (
-    <form className="search-bar" onSubmit={handleSubmit}>
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        style={{ color: '#94a3b8', opacity: 0.7 }}
-      >
-        <circle cx="11" cy="11" r="8"></circle>
-        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-      </svg>
+    <motion.form 
+      className="search-bar" 
+      onSubmit={handleSubmit}
+      whileFocus={{ scale: 1.02 }}
+    >
+      <Search size={20} color="#94a3b8" strokeWidth={3} />
 
       <input
         type="text"
@@ -39,10 +32,16 @@ const SearchBar: React.FC<SearchBarProps> = ({ onSearch }) => {
         onChange={(e) => setSearchQuery(e.target.value)}
       />
 
-      <button type="submit" className="btn add-btn" style={{ padding: '8px 20px', fontSize: '0.9rem' }}>
+      <motion.button 
+        type="submit" 
+        className="btn add-btn" 
+        style={{ padding: '8px 20px', fontSize: '0.9rem' }}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+      >
         Search
-      </button>
-    </form>
+      </motion.button>
+    </motion.form>
   );
 };
 

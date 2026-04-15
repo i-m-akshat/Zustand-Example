@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import Sidebar from './presentation/components/Sidebar';
 import Header from './presentation/components/Header';
 import MovieGrid from './presentation/components/MovieGrid';
@@ -9,7 +10,7 @@ import useMovieStore from './presentation/stores/MovieStore';
 function App() {
   const [greeting, setGreeting] = useState('Hello, Mochi!');
   const [accentColor, setAccentColor] = useState('var(--text-main)');
-  const { watchList } = useMovieStore();
+  const { watchList, loading } = useMovieStore();
 
   // Load watchlist and initial movies on mount
   useEffect(() => {
@@ -38,9 +39,11 @@ function App() {
       };
     };
 
-    // Re-attach whenever the UI structure changes significantly
-    attachCursorEvents();
-  }, [watchList]);
+    // Re-attach whenever the UI structure changes significantly (like loading finishing)
+    if (!loading) {
+      setTimeout(attachCursorEvents, 100); 
+    }
+  }, [watchList, loading]);
 
   const pickRandomMovie = () => {
     if (watchList.length === 0) {
@@ -51,7 +54,7 @@ function App() {
     const random = watchList[Math.floor(Math.random() * watchList.length)];
 
     setAccentColor('var(--accent)');
-    setGreeting(`Let's watch ${random.title}!`);
+    setGreeting(`Watch ${random.title}!`);
 
     setTimeout(() => {
       setAccentColor('var(--text-main)');
@@ -63,10 +66,36 @@ function App() {
     <div className="app-root">
       <CustomCursor />
 
-      {/* Background Blobs */}
-      <div className="blob" style={{ width: '500px', height: '500px', top: '-150px', left: '-100px', background: '#fff1f2' }}></div>
-      <div className="blob" style={{ width: '400px', height: '400px', bottom: '-100px', right: '0px', background: '#eff6ff', animationDelay: '-5s' }}></div>
-      <div className="blob" style={{ width: '300px', height: '300px', top: '40%', right: '10%', background: '#faf5ff', animationDelay: '-2s' }}></div>
+      {/* Dynamic Background Blobs */}
+      <motion.div 
+        className="blob" 
+        animate={{ 
+          x: [0, 40, -20, 0],
+          y: [0, -30, 20, 0],
+          scale: [1, 1.1, 0.9, 1]
+        }}
+        transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
+        style={{ width: '600px', height: '600px', top: '-150px', left: '-100px', background: 'var(--accent)' }} 
+      />
+      <motion.div 
+        className="blob" 
+        animate={{ 
+          x: [0, -50, 30, 0],
+          y: [0, 40, -20, 0],
+          scale: [1, 1.2, 0.8, 1]
+        }}
+        transition={{ duration: 25, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+        style={{ width: '500px', height: '500px', bottom: '-100px', right: '0px', background: 'var(--accent-soft)' }} 
+      />
+      <motion.div 
+        className="blob" 
+        animate={{ 
+          scale: [1, 1.3, 1],
+          opacity: [0.3, 0.5, 0.3]
+        }}
+        transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+        style={{ width: '400px', height: '400px', top: '30%', right: '15%', background: 'var(--accent-mint)' }} 
+      />
 
       <div className="app-window">
         <Sidebar />
@@ -81,7 +110,7 @@ function App() {
       </div>
 
       <style>{`
-        #greeting { color: ${accentColor}; transition: color 0.3s; }
+        #greeting { color: ${accentColor}; transition: color 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
       `}</style>
     </div>
   );
